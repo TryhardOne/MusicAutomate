@@ -1,0 +1,10 @@
+{
+  "_hinweis": "Vorlage für die lokale Datei besitzer.lokal.json (als solche kopieren und anpassen, nie einchecken). Ohne diese Datei läuft alles normal; sie gilt nur für eine Installation, die älter ist als die eingebaute Einrichtung.",
+  "schema": "musicautomate-besitzer/1",
+  "AUTOCUE_HOST": "STUDIOPC",
+  "LEGACY_AUTOCUE_DIR": "C:\\Users\\Studio\\Tools\\autocue",
+  "ALLOWED_MACHINES": ["STUDIOPC"],
+  "LEGACY_ROOT": "C:/Users/Studio/Tools/autocue",
+  "DEFAULT_LIBRARY_ROOT": "C:/Users/Studio/Music/Library",
+  "OWNER_EXCLUDED_FOLDERS": ["Eigenbau"]
+}

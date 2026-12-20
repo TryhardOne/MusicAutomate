@@ -1,0 +1,628 @@
+{
+ "_hinweis": "Gemeinsame Fallsammlung fuer die beiden Leser der Besitzerdatei: autocue.paths.read_owner (autocue/tests/test_owner_file.py) und musicautomate.core.autocue_bridge.read_owner_values (tests/test_autocue_bridge.py). Jeder Fall: base, ohne 'drop', mit 'set'; 'raw' = Dateitext; 'duplicate' = Schluessel zweimal; 'special' = fehlt|ordner|gross|bom|kein_utf8. 'state' = Erwartung.",
+ "base": {
+  "_hinweis": "neutrale Testwerte",
+  "schema": "musicautomate-besitzer/1",
+  "AUTOCUE_HOST": "STUDIOPC",
+  "LEGACY_AUTOCUE_DIR": "C:\\Users\\Studio\\Tools\\autocue",
+  "ALLOWED_MACHINES": [
+   "STUDIOPC"
+  ],
+  "LEGACY_ROOT": "C:/Users/Studio/Tools/autocue",
+  "DEFAULT_LIBRARY_ROOT": "C:/Users/Studio/Music/Library",
+  "OWNER_EXCLUDED_FOLDERS": [
+   "Eigenbau"
+  ]
+ },
+ "cases": [
+  {
+   "name": "gueltig",
+   "state": "da"
+  },
+  {
+   "name": "fehlt",
+   "special": "fehlt",
+   "state": "fehlt"
+  },
+  {
+   "name": "ordner_statt_datei",
+   "special": "ordner",
+   "state": "kaputt"
+  },
+  {
+   "name": "groesser_als_64_kib",
+   "special": "gross",
+   "state": "kaputt"
+  },
+  {
+   "name": "mit_bom",
+   "special": "bom",
+   "state": "da"
+  },
+  {
+   "name": "kein_utf8",
+   "special": "kein_utf8",
+   "state": "kaputt"
+  },
+  {
+   "name": "leer",
+   "raw": "",
+   "state": "kaputt"
+  },
+  {
+   "name": "nur_leerzeichen",
+   "raw": "  \n",
+   "state": "kaputt"
+  },
+  {
+   "name": "kein_json",
+   "raw": "{kaputt",
+   "state": "kaputt"
+  },
+  {
+   "name": "liste_statt_objekt",
+   "raw": "[]",
+   "state": "kaputt"
+  },
+  {
+   "name": "zahl_statt_objekt",
+   "raw": "5",
+   "state": "kaputt"
+  },
+  {
+   "name": "null_statt_objekt",
+   "raw": "null",
+   "state": "kaputt"
+  },
+  {
+   "name": "doppelter_schluessel",
+   "duplicate": "AUTOCUE_HOST",
+   "state": "kaputt"
+  },
+  {
+   "name": "unbekannter_schluessel",
+   "set": {
+    "AUTOCUE_HOSTS": "STUDIOPC"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "kommentar_erlaubt",
+   "set": {
+    "_notiz": {
+     "beliebig": [
+      1,
+      2
+     ]
+    }
+   },
+   "state": "da"
+  },
+  {
+   "name": "ohne_hinweis",
+   "drop": [
+    "_hinweis"
+   ],
+   "state": "da"
+  },
+  {
+   "name": "schema_falsch",
+   "set": {
+    "schema": "musicautomate-besitzer/2"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_zahl",
+   "set": {
+    "AUTOCUE_HOST": 5
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_bool",
+   "set": {
+    "AUTOCUE_HOST": true
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_null",
+   "set": {
+    "AUTOCUE_HOST": null
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_leer",
+   "set": {
+    "AUTOCUE_HOST": ""
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_leerzeichen",
+   "set": {
+    "AUTOCUE_HOST": " "
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_leerzeichen_am_rand",
+   "set": {
+    "AUTOCUE_HOST": "STUDIOPC ",
+    "ALLOWED_MACHINES": [
+     "STUDIOPC "
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_klein",
+   "set": {
+    "AUTOCUE_HOST": "studiopc",
+    "ALLOWED_MACHINES": [
+     "studiopc"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_nicht_bereinigt",
+   "set": {
+    "AUTOCUE_HOST": "STUDIO.PC",
+    "ALLOWED_MACHINES": [
+     "STUDIO.PC"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "host_nicht_in_liste",
+   "set": {
+    "ALLOWED_MACHINES": [
+     "ANDERER"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "liste_mit_zweitem_rechner",
+   "set": {
+    "ALLOWED_MACHINES": [
+     "STUDIOPC",
+     "BUEHNE"
+    ]
+   },
+   "state": "da"
+  },
+  {
+   "name": "liste_als_text",
+   "set": {
+    "ALLOWED_MACHINES": "STUDIOPC"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "liste_leer",
+   "set": {
+    "ALLOWED_MACHINES": []
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "liste_mit_zahl",
+   "set": {
+    "ALLOWED_MACHINES": [
+     "STUDIOPC",
+     5
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "liste_mit_leerem_namen",
+   "set": {
+    "ALLOWED_MACHINES": [
+     "STUDIOPC",
+     ""
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "liste_klein",
+   "set": {
+    "ALLOWED_MACHINES": [
+     "STUDIOPC",
+     "buehne"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "liste_null",
+   "set": {
+    "ALLOWED_MACHINES": null
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_zahl",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": 5
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_null",
+   "set": {
+    "LEGACY_ROOT": null
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_liste",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": [
+     "C:/Musik"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_leer",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": ""
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_leerzeichen_am_rand",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": " C:/Users/Studio/Music/Library"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_relativ",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": "Music/Library"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_ohne_laufwerk",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": "\\Users\\Studio\\Music"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_laufwerk_relativ",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": "C:Music"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_unc",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": "\\\\server\\musik\\Library"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "pfad_posix",
+   "set": {
+    "LEGACY_ROOT": "/home/studio/autocue",
+    "LEGACY_AUTOCUE_DIR": "/home/studio/autocue"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "steuerzeichen_tab",
+   "set": {
+    "DEFAULT_LIBRARY_ROOT": "C:\\Users\\Studio\\Music\tLibrary"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "steuerzeichen_zeilenumbruch",
+   "set": {
+    "LEGACY_AUTOCUE_DIR": "C:\\Users\\Studio\\Tools\nautocue",
+    "LEGACY_ROOT": "C:/Users/Studio/Tools\nautocue"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "steuerzeichen_im_namen",
+   "set": {
+    "AUTOCUE_HOST": "STUDIOPC",
+    "ALLOWED_MACHINES": [
+     "STUDIOPC",
+     "B\u0001"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "altordner_passt_nicht",
+   "set": {
+    "LEGACY_ROOT": "C:/Users/Studio/Tools/autocue2"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "altordner_andere_schreibweise",
+   "set": {
+    "LEGACY_ROOT": "c:\\users\\studio\\tools\\autocue\\"
+   },
+   "state": "da"
+  },
+  {
+   "name": "ordner_leer_erlaubt",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": []
+   },
+   "state": "da"
+  },
+  {
+   "name": "ordner_zwei",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigenbau",
+     "Eigen Bau Remixes"
+    ]
+   },
+   "state": "da"
+  },
+  {
+   "name": "ordner_als_text",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": "Eigenbau"
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_null",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": null
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_mit_zahl",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigenbau",
+     5
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_mit_liste",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     [
+      "Eigenbau"
+     ]
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_leerer_name",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigenbau",
+     ""
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_nur_leerzeichen",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     " "
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_leerzeichen_am_rand",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigenbau "
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_leerzeichen_vorn",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     " Eigenbau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_mit_schraegstrich",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Techno/Eigenbau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_mit_rueckstrich",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Techno\\Eigenbau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_steuerzeichen",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigen\tbau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_mit_trennern_im_namen",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigen-Bau_Remixes"
+    ]
+   },
+   "state": "da"
+  },
+  {
+   "name": "ordner_nur_bindestrich",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "-"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_nur_unterstrich",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "_"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_nur_trenner",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "-_ -"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_zeichen_127",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigen\u007fbau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_c1_steuerzeichen",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigen\u0085bau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_bom",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "\ufeffEigenbau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_nullbreite",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigen\u200bbau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_nur_nullbreite",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "\u200b"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_zeilentrenner",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigen\u2028bau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ordner_absatztrenner",
+   "set": {
+    "OWNER_EXCLUDED_FOLDERS": [
+     "Eigen\u2029bau"
+    ]
+   },
+   "state": "kaputt"
+  },
+  {
+   "name": "ohne_schema",
+   "drop": [
+    "schema"
+   ],
+   "state": "kaputt"
+  },
+  {
+   "name": "ohne_AUTOCUE_HOST",
+   "drop": [
+    "AUTOCUE_HOST"
+   ],
+   "state": "kaputt"
+  },
+  {
+   "name": "ohne_LEGACY_AUTOCUE_DIR",
+   "drop": [
+    "LEGACY_AUTOCUE_DIR"
+   ],
+   "state": "kaputt"
+  },
+  {
+   "name": "ohne_ALLOWED_MACHINES",
+   "drop": [
+    "ALLOWED_MACHINES"
+   ],
+   "state": "kaputt"
+  },
+  {
+   "name": "ohne_LEGACY_ROOT",
+   "drop": [
+    "LEGACY_ROOT"
+   ],
+   "state": "kaputt"
+  },
+  {
+   "name": "ohne_DEFAULT_LIBRARY_ROOT",
+   "drop": [
+    "DEFAULT_LIBRARY_ROOT"
+   ],
+   "state": "kaputt"
+  },
+  {
+   "name": "ohne_OWNER_EXCLUDED_FOLDERS",
+   "drop": [
+    "OWNER_EXCLUDED_FOLDERS"
+   ],
+   "state": "kaputt"
+  }
+ ]
+}

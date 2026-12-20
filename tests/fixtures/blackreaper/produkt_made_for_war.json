@@ -1,0 +1,27 @@
+{
+ "id": 10418806227286,
+ "title": "Dimitri K - Made For War",
+ "handle": "dimitri-k-made-for-war",
+ "variants": [
+  {
+   "id": 53356054053206,
+   "title": "Made For War WAV (Extended Version)",
+   "option1": "Made For War WAV (Extended Version)"
+  },
+  {
+   "id": 53356054085974,
+   "title": "Made For War WAV (Radio Edit)",
+   "option1": "Made For War WAV (Radio Edit)"
+  },
+  {
+   "id": 53356054118742,
+   "title": "Push The Limit WAV (Extended Version)",
+   "option1": "Push The Limit WAV (Extended Version)"
+  },
+  {
+   "id": 53356054151510,
+   "title": "Push The Limit WAV (Radio Edit)",
+   "option1": "Push The Limit WAV (Radio Edit)"
+  }
+ ]
+}

@@ -1,0 +1,368 @@
+{
+ "quelle": "Prüfvorlage aus Antworten der Beatport-API (eine Release-Suche und die Trackliste eines dieser Releases), Bilder und Preise entfernt",
+ "releases_roh": [
+  {
+   "artists": [
+    {
+     "id": 1754437,
+     "name": "Gemini Band",
+     "slug": "gemini-band",
+     "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+    }
+   ],
+   "catalog_number": "190296172694",
+   "desc": null,
+   "enabled": true,
+   "encoded_date": "2026-03-23T11:10:39-06:00",
+   "exclusive": false,
+   "id": 6556896,
+   "is_explicit": false,
+   "is_ugc_remix": false,
+   "is_dj_edit": false,
+   "is_dj_version": false,
+   "label": {
+    "id": 152273,
+    "name": "Yin Yang Media",
+    "slug": "yin-yang-media"
+   },
+   "name": "Trộm Tâm",
+   "new_release_date": "2020-05-10",
+   "override_price": null,
+   "pre_order": false,
+   "pre_order_date": null,
+   "price_override_firm": false,
+   "publish_date": "2022-07-08",
+   "remixers": [],
+   "slug": "trom-tam",
+   "track_count": 3,
+   "upc": "190296172694",
+   "updated": "2026-03-23T05:13:36-06:00",
+   "url": "https://api.beatport.com/v4/catalog/releases/6556896/",
+   "is_hype": false
+  },
+  {
+   "artists": [
+    {
+     "id": 1754437,
+     "name": "Gemini Band",
+     "slug": "gemini-band",
+     "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+    }
+   ],
+   "catalog_number": "190296441479",
+   "desc": null,
+   "enabled": true,
+   "encoded_date": "2026-03-23T07:53:34-06:00",
+   "exclusive": false,
+   "id": 6552211,
+   "is_explicit": false,
+   "is_ugc_remix": false,
+   "is_dj_edit": false,
+   "is_dj_version": false,
+   "label": {
+    "id": 152273,
+    "name": "Yin Yang Media",
+    "slug": "yin-yang-media"
+   },
+   "name": "Giả Vờ Bình Thường",
+   "new_release_date": "2020-10-09",
+   "override_price": null,
+   "pre_order": false,
+   "pre_order_date": null,
+   "price_override_firm": false,
+   "publish_date": "2021-10-05",
+   "remixers": [],
+   "slug": "gia-vo-binh-thuong",
+   "track_count": 2,
+   "upc": "190296441479",
+   "updated": "2026-03-23T01:57:29-06:00",
+   "url": "https://api.beatport.com/v4/catalog/releases/6552211/",
+   "is_hype": false
+  },
+  {
+   "artists": [
+    {
+     "id": 1754437,
+     "name": "Gemini Band",
+     "slug": "gemini-band",
+     "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+    }
+   ],
+   "catalog_number": "190296180507",
+   "desc": null,
+   "enabled": true,
+   "encoded_date": "2026-03-23T01:34:59-06:00",
+   "exclusive": false,
+   "id": 6541683,
+   "is_explicit": false,
+   "is_ugc_remix": false,
+   "is_dj_edit": false,
+   "is_dj_version": false,
+   "label": {
+    "id": 152273,
+    "name": "Yin Yang Media",
+    "slug": "yin-yang-media"
+   },
+   "name": "Vì Yêu (Acoustic Version)",
+   "new_release_date": "2020-07-07",
+   "override_price": null,
+   "pre_order": false,
+   "pre_order_date": null,
+   "price_override_firm": false,
+   "publish_date": "2022-07-08",
+   "remixers": [],
+   "slug": "vi-yeu-acoustic-version",
+   "track_count": 2,
+   "upc": "190296180507",
+   "updated": "2026-03-22T19:43:43-06:00",
+   "url": "https://api.beatport.com/v4/catalog/releases/6541683/",
+   "is_hype": false
+  },
+  {
+   "artists": [
+    {
+     "id": 1754437,
+     "name": "Gemini Band",
+     "slug": "gemini-band",
+     "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+    }
+   ],
+   "catalog_number": "190296171857",
+   "desc": null,
+   "enabled": true,
+   "encoded_date": "2026-03-23T01:48:04-06:00",
+   "exclusive": false,
+   "id": 6542199,
+   "is_explicit": false,
+   "is_ugc_remix": false,
+   "is_dj_edit": false,
+   "is_dj_version": false,
+   "label": {
+    "id": 152273,
+    "name": "Yin Yang Media",
+    "slug": "yin-yang-media"
+   },
+   "name": "Giả Vờ Bình Thường",
+   "new_release_date": "2020-10-09",
+   "override_price": null,
+   "pre_order": false,
+   "pre_order_date": null,
+   "price_override_firm": false,
+   "publish_date": "2022-07-08",
+   "remixers": [],
+   "slug": "gia-vo-binh-thuong",
+   "track_count": 2,
+   "upc": "190296171857",
+   "updated": "2026-03-22T19:50:50-06:00",
+   "url": "https://api.beatport.com/v4/catalog/releases/6542199/",
+   "is_hype": false
+  },
+  {
+   "artists": [
+    {
+     "id": 1754437,
+     "name": "Gemini Band",
+     "slug": "gemini-band",
+     "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+    }
+   ],
+   "catalog_number": "190296165542",
+   "desc": null,
+   "enabled": true,
+   "encoded_date": "2026-03-23T02:01:29-06:00",
+   "exclusive": false,
+   "id": 6542558,
+   "is_explicit": false,
+   "is_ugc_remix": false,
+   "is_dj_edit": false,
+   "is_dj_version": false,
+   "label": {
+    "id": 152273,
+    "name": "Yin Yang Media",
+    "slug": "yin-yang-media"
+   },
+   "name": "Best Mistake",
+   "new_release_date": "2021-12-06",
+   "override_price": null,
+   "pre_order": false,
+   "pre_order_date": null,
+   "price_override_firm": false,
+   "publish_date": "2022-07-08",
+   "remixers": [],
+   "slug": "best-mistake",
+   "track_count": 2,
+   "upc": "190296165542",
+   "updated": "2026-03-22T20:02:16-06:00",
+   "url": "https://api.beatport.com/v4/catalog/releases/6542558/",
+   "is_hype": false
+  }
+ ],
+ "tracks_antwort": {
+  "next": null,
+  "previous": null,
+  "count": 3,
+  "page": "1/1",
+  "per_page": 10,
+  "results": [
+   {
+    "artists": [
+     {
+      "id": 1754437,
+      "name": "Gemini Band",
+      "slug": "gemini-band",
+      "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+     }
+    ],
+    "publish_status": "published",
+    "available_worldwide": false,
+    "bpm": 110,
+    "bsrc_remixer": [],
+    "catalog_number": "190296172694",
+    "encoded_date": "2026-03-23T11:10:39-06:00",
+    "exclusive": false,
+    "free_downloads": [],
+    "free_download_start_date": null,
+    "free_download_end_date": null,
+    "id": 27736018,
+    "is_available_for_streaming": true,
+    "is_explicit": false,
+    "is_ugc_remix": false,
+    "is_dj_edit": false,
+    "is_dj_version": false,
+    "isrc": "VNA0M1908766",
+    "label_track_identifier": null,
+    "length": "4:45",
+    "length_ms": 285054,
+    "mix_name": "Original Mix",
+    "name": "Trộm Tâm",
+    "new_release_date": "2020-05-10",
+    "pre_order": false,
+    "pre_order_date": null,
+    "publish_date": "2022-07-08",
+    "release": {
+     "id": 6556896,
+     "name": "Trộm Tâm",
+     "label": {
+      "id": 152273,
+      "name": "Yin Yang Media",
+      "slug": "yin-yang-media"
+     },
+     "slug": "trom-tam"
+    },
+    "remixers": [],
+    "sample_start_ms": 43000,
+    "sample_end_ms": 163000,
+    "slug": "trom-tam",
+    "sub_genre": null,
+    "url": "https://api.beatport.com/v4/catalog/tracks/27736018/",
+    "is_hype": false
+   },
+   {
+    "artists": [
+     {
+      "id": 1754437,
+      "name": "Gemini Band",
+      "slug": "gemini-band",
+      "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+     }
+    ],
+    "publish_status": "published",
+    "available_worldwide": false,
+    "bpm": 100,
+    "bsrc_remixer": [],
+    "catalog_number": "190296172694",
+    "encoded_date": "2026-03-23T11:10:40-06:00",
+    "exclusive": false,
+    "free_downloads": [],
+    "free_download_start_date": null,
+    "free_download_end_date": null,
+    "id": 27736019,
+    "is_available_for_streaming": true,
+    "is_explicit": false,
+    "is_ugc_remix": false,
+    "is_dj_edit": false,
+    "is_dj_version": false,
+    "isrc": "VNA0M1908767",
+    "label_track_identifier": null,
+    "length": "3:23",
+    "length_ms": 203142,
+    "mix_name": "Original Mix",
+    "name": "Say Thật Say Quên Thật Quên",
+    "new_release_date": "2020-05-10",
+    "pre_order": false,
+    "pre_order_date": null,
+    "publish_date": "2022-07-08",
+    "release": {
+     "id": 6556896,
+     "name": "Trộm Tâm",
+     "label": {
+      "id": 152273,
+      "name": "Yin Yang Media",
+      "slug": "yin-yang-media"
+     },
+     "slug": "trom-tam"
+    },
+    "remixers": [],
+    "sample_start_ms": 43000,
+    "sample_end_ms": 133000,
+    "slug": "say-that-say-quen-that-quen",
+    "sub_genre": null,
+    "url": "https://api.beatport.com/v4/catalog/tracks/27736019/",
+    "is_hype": false
+   },
+   {
+    "artists": [
+     {
+      "id": 1754437,
+      "name": "Gemini Band",
+      "slug": "gemini-band",
+      "url": "https://api.beatport.com/v4/catalog/artists/1754437/"
+     }
+    ],
+    "publish_status": "published",
+    "available_worldwide": false,
+    "bpm": 116,
+    "bsrc_remixer": [],
+    "catalog_number": "190296172694",
+    "encoded_date": "2026-03-23T11:10:40-06:00",
+    "exclusive": false,
+    "free_downloads": [],
+    "free_download_start_date": null,
+    "free_download_end_date": null,
+    "id": 27736020,
+    "is_available_for_streaming": true,
+    "is_explicit": false,
+    "is_ugc_remix": false,
+    "is_dj_edit": false,
+    "is_dj_version": false,
+    "isrc": "VNA0M1908768",
+    "label_track_identifier": null,
+    "length": "4:59",
+    "length_ms": 299839,
+    "mix_name": "Original Mix",
+    "name": "Em Là Gì Trong Anh",
+    "new_release_date": "2020-05-10",
+    "pre_order": false,
+    "pre_order_date": null,
+    "publish_date": "2022-07-08",
+    "release": {
+     "id": 6556896,
+     "name": "Trộm Tâm",
+     "label": {
+      "id": 152273,
+      "name": "Yin Yang Media",
+      "slug": "yin-yang-media"
+     },
+     "slug": "trom-tam"
+    },
+    "remixers": [],
+    "sample_start_ms": 43000,
+    "sample_end_ms": 163000,
+    "slug": "em-la-gi-trong-anh",
+    "sub_genre": null,
+    "url": "https://api.beatport.com/v4/catalog/tracks/27736020/",
+    "is_hype": false
+   }
+  ]
+ }
+}

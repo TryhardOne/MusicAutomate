@@ -1,0 +1,16 @@
+{
+ "what": "Slaney mel filterbank of autocue.features (librosa.filters.mel(...).astype(float32))",
+ "sr": 22050,
+ "n_fft": 1024,
+ "n_mels": 32,
+ "fmin": 30.0,
+ "fmax": 11000.0,
+ "dtype": "float32",
+ "shape": [
+  32,
+  513
+ ],
+ "librosa": "1.0.1",
+ "numpy": "2.5.5",
+ "sha256": "411444faed6e6170fd8268dad7cb2ee12955dc33e8fa9a2134e05e8bd1cf8e1f"
+}

@@ -1,0 +1,31 @@
+# Creates the GitHub release for a pushed version tag (v1.23, v1.24, ...).
+# The release text is docs/releases/<tag>.md of the tagged state; without that
+# file GitHub generates the notes from the commits.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the release for the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          title="MusicAutomate ${TAG#v}"
+          if gh api -H "Accept: application/vnd.github.raw" \
+               "repos/${GITHUB_REPOSITORY}/contents/docs/releases/${TAG}.md?ref=${TAG}" > notes.md 2>/dev/null \
+             && [ -s notes.md ]; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" --notes-file notes.md
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" --generate-notes
+          fi

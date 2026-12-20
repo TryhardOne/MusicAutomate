@@ -1,0 +1,7 @@
+Schriften fuer das Beatport-Theme.
+
+Qt laedt beim Start alle .otf/.ttf aus diesem Ordner (styles.load_bundled_fonts).
+Enthalten: Aeonik-Regular/-Medium/-Bold/-Black (Beatports Hausschrift; fremde
+Lizenz, nicht Teil des oeffentlichen Repos — .gitignore beachten).
+woff/woff2 kann Qt NICHT. Fehlt Aeonik, faellt die App auf Geist (frei, OFL:
+https://github.com/vercel/geist-font) und dann Segoe UI zurueck.

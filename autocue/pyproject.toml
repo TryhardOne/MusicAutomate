@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autocue"
+version = "0.1.0"
+description = "Learns a DJ's personal Serato hot cue style and proposes bar-aligned cues."
+readme = "README.md"
+requires-python = ">=3.13"
+# What the package really imports (autocue.environment.REQUIRED_PACKAGES names the same list;
+# tests/test_einrichten.py keeps both equal). soundfile, numba and tqdm were never imported.
+dependencies = [
+    "numpy>=2.0",
+    "mutagen>=1.47",
+    "scipy",
+    "scikit-learn>=1.5",
+    "torch>=2.5",
+    "joblib",
+    "threadpoolctl",
+]
+
+[project.scripts]
+autocue = "autocue.cli:main"
+
+[project.optional-dependencies]
+# serato_tools is a test oracle only; autocue never imports it at runtime. soundfile: tests only
+# (tests/test_audio.py, tests/test_features.py).
+test = ["pytest>=8", "serato_tools", "soundfile"]
+# librosa: only the mel filterbank of autocue.features, which also ships as a resource
+# (used when librosa is installed, as before).
+librosa = ["librosa>=0.11"]
+
+[tool.setuptools.packages.find]
+include = ["autocue*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "library: reads a local music library named by AUTOCUE_LIBRARY (read-only); skipped without it",
+]

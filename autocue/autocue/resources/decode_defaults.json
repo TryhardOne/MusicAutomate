@@ -1,0 +1,13 @@
+{
+ "format": "autocue-decode-defaults/1",
+ "source": "Werte 'final' der Kreuzvalidierung des Werksmodells werk-20261116. Vorgabe fuer selbst gebaute Modelle: sie werden NICHT je Library neu abgestimmt.",
+ "params": {
+  "t_cue": 0.45,
+  "min_gap": 2,
+  "t_last32": 0.25,
+  "t_last24": 0.3,
+  "t_last16": 0.3,
+  "joint": 0.5,
+  "max_cues": 8
+ }
+}

@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Build
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.code-workspace
+
+# Caches & tokens (spotipy; der echte Token-Cache liegt in %APPDATA%\MusicAutomate)
+.cache
+*.cache
+.cache-*
+.spotify_cache
+beatport_tokens.json
+/config.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup-Artefakte
+*.orig
+
+# Gebuendelte Schriften mit fremder Lizenz (Aeonik) — nur die LIES-MICH
+# bleibt im Repo
+musicautomate/resources/fonts/*.ttf
+musicautomate/resources/fonts/*.otf
+
+# Misc
+.env
+.env.*
+!.env.example
+tmp/
+
+# Mitgeliefertes autocue (im Repo unter /autocue): Daten, Modelle,
+# Experimente und Build-Reste gehoeren nicht ins Repo
+/autocue/data/
+/autocue/models/
+/autocue/experiments/
+/autocue/build/
+/autocue/*.egg-info
+
+# Lokale Besitzer-Werte fuer Auto-Cue (Vorlage: besitzer.beispiel.json), nie
+# einchecken. Mit Stern: auch Kopien der Datei; die Zeile ohne Schraegstrich
+# gilt auch in jedem Unterordner.
+/besitzer.lokal*
+besitzer.lokal*
