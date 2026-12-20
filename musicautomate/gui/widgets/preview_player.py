@@ -61,9 +61,10 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QRectF, QSize, QThread, QTimer, QUrl, Signal
+from PySide6.QtCore import QEvent, QRect, Qt, QRectF, QSize, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import (
     QBrush, QColor, QCursor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap,
+    QTextLayout, QTextOption,
 )
 from PySide6.QtWidgets import (
     QAbstractSlider, QComboBox, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSlider,
@@ -96,10 +97,14 @@ class _RoundIconButton(QPushButton):
         self._variant = variant
         self._color = color
         self._hover = False
-        self.setFixedSize(diam, diam)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._apply_diameter()
+
+    def _apply_diameter(self) -> None:
+        diam = self._diam
+        self.setFixedSize(diam, diam)
         # Groesse AUCH per QSS festnageln: die globale QPushButton-Regel
         # (min-height/padding) ueberstimmt sonst setFixedSize im Layout und
         # der Kreis wurde auf 22 px zusammengedrueckt (Screenshot 01.11.2026).
@@ -107,6 +112,16 @@ class _RoundIconButton(QPushButton):
             "QPushButton { background: transparent; border: none; padding: 0px; "
             f"min-width: {diam}px; max-width: {diam}px; min-height: {diam}px; max-height: {diam}px; }}"
         )
+
+    def set_diameter(self, diam: int, icon_px: int) -> None:
+        """Durchmesser und Symbolgroesse wechseln (grosse Ansicht des Players)."""
+        if (diam, icon_px) == (self._diam, self._icon_px):
+            return
+        self._diam = diam
+        self._icon_px = icon_px
+        self._apply_diameter()
+        self.updateGeometry()
+        self.update()
 
     def sizeHint(self) -> QSize:
         return QSize(self._diam, self._diam)
@@ -181,6 +196,25 @@ VOLUME_SAVE_DELAY_MS = 400
 COVER_PX = 48
 PLAY_BTN = 40
 SKIP_BTN = 32
+# Grosse Ansicht (set_expanded, 20.12.2026): Laeuft kein Lauf, nimmt der Player
+# den Platz der Lauf-Leiste darunter mit (MainWindow._sync_bottom_bars). Die
+# Hauptzeile bleibt dabei oben in ihren 84 px liegen — Play, Lautstaerke,
+# Geraeteliste und Schliessen stehen in beiden Ansichten an derselben Stelle.
+# Dazu kommen ein grosses Cover ueber die ganze Hoehe und die Zeitleiste
+# darunter ueber die ganze Breite.
+BAR_H = 84
+RUN_BAR_H = 64                # Hoehe der Lauf-Leiste (beatport_widgets.PlayerBar)
+EXPANDED_H = BAR_H + RUN_BAR_H
+BAR_MARGIN = 16               # Rand links/rechts (und des grossen Covers oben/unten)
+COVER_PX_LARGE = EXPANDED_H - 2 * BAR_MARGIN
+PLAY_BTN_LARGE = 48
+SKIP_BTN_LARGE = 36
+COVER_GAP_LARGE = 16          # grosses Cover <-> Titel bzw. Zeitleiste
+CONTROLS_SPACING = 18         # Zurueck <-> Play <-> Weiter
+TEXT_GAP_LARGE = 24           # Titel <-> Zurueck-Knopf in der grossen Ansicht
+TEXT_MIN_W_LARGE = 120
+TEXT_TOP_LARGE = 4            # Titelblock: zweizeilig schliesst er oben mit dem Cover ab
+TIMELINE_CENTER_Y = 112       # Mitte der Zeitleiste in der grossen Ansicht
 MUTE_BTN = 28                 # Lautsprecher-Symbol (Klick = stumm / wieder an)
 VOLUME_W = 90                 # Lautstaerke-Regler
 VOLUME_GAP = 2                # Symbol <-> Regler (das Symbol hat 6 px Luft im Kreis)
@@ -652,6 +686,97 @@ class _VolumeSlider(_SeekSlider):
         event.accept()
 
 
+class _TrackLabel(QLabel):
+    """Titel bzw. Artist des Players.
+
+    In der Leiste (eine Zeile, ohne Kuerzen) ein gewoehnliches QLabel wie
+    bisher: ein zu langer Text laeuft am Rand aus. In der grossen Ansicht
+    (set_lines) bricht der Titel auf bis zu zwei Zeilen um und die letzte
+    Zeile endet mit '…' — neben dem grossen Cover ist weniger Breite, dafuer
+    Hoehe frei (20.12.2026). Der volle Text steht weiter im Tooltip."""
+
+    def __init__(self, text: str = "", parent=None):
+        super().__init__(text, parent)
+        self._max_lines = 1
+        self._elide = False
+
+    def set_lines(self, max_lines: int, elide: bool) -> None:
+        max_lines = max(1, int(max_lines))
+        if (max_lines, bool(elide)) == (self._max_lines, self._elide):
+            return
+        self._max_lines = max_lines
+        self._elide = bool(elide)
+        self.updateGeometry()
+        self.update()
+
+    def _plain(self) -> bool:
+        return self._max_lines <= 1 and not self._elide
+
+    def shown_lines(self, width: int | None = None) -> list[str]:
+        """Die Zeilen, wie sie bei dieser Breite gezeichnet werden."""
+        text = self.text()
+        width = self.contentsRect().width() if width is None else int(width)
+        if self._plain() or not text:
+            return [text]
+        metrics = self.fontMetrics()
+        if width <= 0:
+            return [text]
+        if self._max_lines <= 1:
+            return [metrics.elidedText(text, Qt.TextElideMode.ElideRight, width)]
+        layout = QTextLayout(text, self.font())
+        option = QTextOption()
+        option.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        layout.setTextOption(option)
+        lines: list[str] = []
+        layout.beginLayout()
+        while True:
+            line = layout.createLine()
+            if not line.isValid():
+                break
+            line.setLineWidth(width)
+            start = line.textStart()
+            if len(lines) == self._max_lines - 1:
+                # letzte erlaubte Zeile: der ganze Rest, gekuerzt
+                lines.append(metrics.elidedText(text[start:].strip(), Qt.TextElideMode.ElideRight, width))
+                break
+            lines.append(text[start:start + line.textLength()].strip())
+        layout.endLayout()
+        return lines or [text]
+
+    def hasHeightForWidth(self) -> bool:
+        return self._max_lines > 1 or super().hasHeightForWidth()
+
+    def heightForWidth(self, width: int) -> int:
+        if self._max_lines <= 1:
+            return super().heightForWidth(width)
+        margins = self.contentsMargins()
+        inner = width - margins.left() - margins.right()
+        count = max(1, len(self.shown_lines(inner)))
+        return count * self.fontMetrics().lineSpacing() + margins.top() + margins.bottom()
+
+    def minimumSizeHint(self) -> QSize:
+        if self._plain():
+            return super().minimumSizeHint()
+        return QSize(40, self.fontMetrics().lineSpacing())
+
+    def paintEvent(self, event) -> None:
+        if self._plain():
+            super().paintEvent(event)
+            return
+        painter = QPainter(self)
+        painter.setFont(self.font())
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        rect = self.contentsRect()
+        step = self.fontMetrics().lineSpacing()
+        lines = self.shown_lines(rect.width())
+        y = rect.top() + max(0, (rect.height() - len(lines) * step) // 2)
+        for line in lines:
+            painter.drawText(QRect(rect.left(), y, rect.width(), step),
+                             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, line)
+            y += step
+        painter.end()
+
+
 class _BarRow(QHBoxLayout):
     """Hauptzeile der Leiste: links (Cover/Titel) | Mitte | rechts.
 
@@ -713,6 +838,9 @@ class PreviewPlayer(QWidget):
     # wenn nichts geladen ist. Bei jedem Positions-Tick des Backends, nach
     # einem Sprung sofort (01.12.2026: Positionsbalken der Auto-Cue-Waveform).
     position_changed = Signal(str, float)
+    # Leiste eingeblendet (True, erstes Abspielen) / ausgeblendet (False,
+    # Freigeben/Schliessen) — MainWindow verteilt danach den Platz unten neu.
+    shown_changed = Signal(bool)
     # claim_files aus einem Worker-Thread: (Pfade, threading.Event) — der
     # GUI-Thread gibt die Dateien frei und setzt das Event.
     _release_requested = Signal(object, object)
@@ -721,7 +849,11 @@ class PreviewPlayer(QWidget):
         super().__init__(parent)
         self.setObjectName("previewBar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.setFixedHeight(84)
+        self.setFixedHeight(BAR_H)
+        self._expanded = False
+        self._shown = False
+        self._cover_data: bytes | None = None
+        self._cover_px = COVER_PX
         self._backend_factory = backend_factory or _qt_backend
         self._devices_source = devices_source or _qt_devices
         self._player = None
@@ -757,30 +889,38 @@ class PreviewPlayer(QWidget):
         # Stretch 1:2:1 nur als Startwert — _BarRow rechnet ihn je Breite neu
         # (Platz fuer den Lautstaerke-Regler kommt aus der Mitte).
         row = _BarRow(self, right_grant=VOLUME_GROWTH_W)
-        row.setContentsMargins(16, 0, 16, 0)
+        row.setContentsMargins(BAR_MARGIN, 0, BAR_MARGIN, 0)
         row.setSpacing(12)
+        self._row = row
 
         # -- links: Cover + Titel/Artist ------------------------------------
         left = QWidget()
+        self._left_box = left
         left.setObjectName("previewText")
         left_row = QHBoxLayout(left)
         left_row.setContentsMargins(0, 0, 0, 0)
         left_row.setSpacing(12)
+        self._left_row = left_row
         self._cover = QLabel()
         self._cover.setObjectName("previewCover")
         self._cover.setFixedSize(COVER_PX, COVER_PX)
         self._cover.setAlignment(Qt.AlignmentFlag.AlignCenter)
         left_row.addWidget(self._cover, 0, Qt.AlignmentFlag.AlignVCenter)
-        text = QVBoxLayout()
+        # Titel/Artist als eigenes Widget: in der grossen Ansicht reicht der
+        # Block ueber die linke Spalte hinaus bis kurz vor die Knoepfe.
+        self._text_box = QWidget()
+        self._text_box.setObjectName("previewText")
+        text = QVBoxLayout(self._text_box)
         text.setSpacing(2)
         text.setContentsMargins(0, 0, 0, 0)
-        self._title = QLabel("")
+        self._title = _TrackLabel("")
         self._title.setObjectName("previewTitle")
-        self._sub = QLabel("")
+        self._sub = _TrackLabel("")
         self._sub.setObjectName("previewSub")
         text.addWidget(self._title)
         text.addWidget(self._sub)
-        left_row.addLayout(text, 1)
+        self._text_col = text
+        left_row.addWidget(self._text_box, 1)
         left.setMinimumWidth(220)
         left.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         row.addWidget(left, 1)
@@ -789,11 +929,13 @@ class PreviewPlayer(QWidget):
         center = QWidget()
         center.setObjectName("previewCenter")
         center.setMaximumWidth(760)
+        self._center = center
         center_col = QVBoxLayout(center)
         center_col.setContentsMargins(0, 9, 0, 9)
         center_col.setSpacing(2)
+        self._center_col = center_col
         controls = QHBoxLayout()
-        controls.setSpacing(18)
+        controls.setSpacing(CONTROLS_SPACING)
         controls.addStretch(1)
         self._prev = _RoundIconButton("skip-back", SKIP_BTN, 18, "plain")
         self._prev.setObjectName("previewSkip")
@@ -811,7 +953,12 @@ class PreviewPlayer(QWidget):
         controls.addStretch(1)
         center_col.addLayout(controls)
 
-        progress = QHBoxLayout()
+        # Zeitleiste als eigenes Widget: in der grossen Ansicht zieht sie aus
+        # der Mitte unter die Hauptzeile und laeuft dort ueber die ganze Breite.
+        self._timeline = QWidget()
+        self._timeline.setObjectName("previewTimeline")
+        progress = QHBoxLayout(self._timeline)
+        progress.setContentsMargins(0, 0, 0, 0)
         progress.setSpacing(10)
         self._left = QLabel("0:00")
         self._left.setObjectName("previewTime")
@@ -836,7 +983,7 @@ class PreviewPlayer(QWidget):
         progress.addWidget(self._left, 0, Qt.AlignmentFlag.AlignVCenter)
         progress.addWidget(self._seek, 1)
         progress.addWidget(self._right, 0, Qt.AlignmentFlag.AlignVCenter)
-        center_col.addLayout(progress)
+        center_col.addWidget(self._timeline)
         row.addWidget(center, 2)
 
         # -- rechts: Lautstaerke + Ausgabegeraet + Schliessen ------------------
@@ -903,6 +1050,114 @@ class PreviewPlayer(QWidget):
         self._watch_devices()
         self.retranslate()
         self.hide()
+
+    # -- Ein-/Ausblenden und grosse Ansicht --------------------------------
+    def _set_bar_visible(self, visible: bool) -> None:
+        if visible:
+            self.show()
+        else:
+            self.hide()
+        if visible != self._shown:
+            self._shown = visible
+            self.shown_changed.emit(visible)
+
+    def is_expanded(self) -> bool:
+        return self._expanded
+
+    def set_expanded(self, expanded: bool) -> None:
+        """Grosse Ansicht ein/aus (MainWindow: kein Lauf aktiv -> der Player
+        nimmt den Platz der Lauf-Leiste mit). Die Hauptzeile bleibt in den
+        oberen 84 px; das Cover wird gross und steht ueber die ganze Hoehe,
+        die Zeitleiste zieht darunter und laeuft ueber die ganze Breite."""
+        expanded = bool(expanded)
+        if expanded == self._expanded:
+            return
+        self._expanded = expanded
+        self.setUpdatesEnabled(False)
+        try:
+            if expanded:
+                # Cover, Titelblock und Zeitleiste verlassen ihre Layouts und
+                # werden von Hand gesetzt (_place_expanded). Die Hauptzeile
+                # (links | Mitte | rechts) rechnet weiter wie in der Leiste:
+                # Knoepfe, Lautstaerke, Geraeteliste und Schliessen bleiben
+                # waagerecht, wo sie sind.
+                self._left_row.removeWidget(self._cover)
+                self._left_row.removeWidget(self._text_box)
+                self._cover.setParent(self)
+                self._text_box.setParent(self)
+                self._center_col.removeWidget(self._timeline)
+                self._timeline.setParent(self)
+                self._row.setContentsMargins(BAR_MARGIN, 0, BAR_MARGIN, RUN_BAR_H)
+                self.setFixedHeight(EXPANDED_H)
+            else:
+                self._left_row.addWidget(self._cover, 0, Qt.AlignmentFlag.AlignVCenter)
+                self._left_row.addWidget(self._text_box, 1)
+                self._center_col.addWidget(self._timeline)
+                self._row.setContentsMargins(BAR_MARGIN, 0, BAR_MARGIN, 0)
+                self.setFixedHeight(BAR_H)
+            self._cover_px = COVER_PX_LARGE if expanded else COVER_PX
+            self._cover.setFixedSize(self._cover_px, self._cover_px)
+            # Titel und Artist: in der Leiste je eine halbe Hoehe (Titel auf
+            # Hoehe der Knoepfe, Artist auf Hoehe der Zeitleiste); in der
+            # grossen Ansicht als Block zusammen, mittig neben den Knoepfen.
+            self._text_col.setSpacing(4 if expanded else 2)
+            self._title.set_lines(2 if expanded else 1, elide=expanded)
+            self._sub.set_lines(1, elide=expanded)
+            self._text_col.setAlignment(
+                self._title, Qt.AlignmentFlag.AlignBottom if expanded else Qt.AlignmentFlag(0))
+            self._text_col.setAlignment(
+                self._sub, Qt.AlignmentFlag.AlignTop if expanded else Qt.AlignmentFlag(0))
+            self._toggle.set_diameter(*((PLAY_BTN_LARGE, 22) if expanded else (PLAY_BTN, 18)))
+            for button in (self._prev, self._next):
+                button.set_diameter(*((SKIP_BTN_LARGE, 20) if expanded else (SKIP_BTN, 18)))
+            # QSS-Regeln der grossen Ansicht (#previewBar[expanded="true"] ...):
+            # Qt wertet sie erst nach erneutem Polieren aus — auch bei den
+            # Kindern, deren Regel am Zustand der Leiste haengt.
+            self.setProperty("expanded", expanded)
+            for widget in (self, self._title, self._sub, self._seek, self._left, self._right):
+                widget.style().unpolish(widget)
+                widget.style().polish(widget)
+            self._set_cover(self._cover_data)     # in der neuen Groesse
+            self._cover.show()
+            self._text_box.show()
+            self._timeline.show()
+            self._row.invalidate()
+            self._row.activate()
+            self._place_expanded()
+        finally:
+            self.setUpdatesEnabled(True)
+
+    def _place_expanded(self) -> None:
+        """Grosse Ansicht: Cover links ueber die ganze Hoehe, Zeitleiste von
+        dessen rechter Kante bis zum rechten Rand."""
+        if not self._expanded:
+            return
+        self._cover.setGeometry(BAR_MARGIN, BAR_MARGIN, COVER_PX_LARGE, COVER_PX_LARGE)
+        self._cover.raise_()
+        x = BAR_MARGIN + COVER_PX_LARGE + COVER_GAP_LARGE
+        # Titelblock: rechts vom Cover bis kurz vor den Zurueck-Knopf (die
+        # Knoepfe stehen mittig in der mittleren Spalte), ueber die Hoehe der
+        # Hauptzeile.
+        controls_half = PLAY_BTN_LARGE // 2 + CONTROLS_SPACING + SKIP_BTN_LARGE
+        center = self._center.geometry()
+        text_right = center.x() + center.width() // 2 - controls_half - TEXT_GAP_LARGE
+        self._text_box.setGeometry(x, TEXT_TOP_LARGE, max(TEXT_MIN_W_LARGE, text_right - x), BAR_H)
+        self._text_box.raise_()
+        height = max(self._timeline.sizeHint().height(), self._timeline.minimumSizeHint().height())
+        width = max(0, self.width() - x - BAR_MARGIN)
+        self._timeline.setGeometry(x, TIMELINE_CENTER_Y - height // 2, width, height)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._place_expanded()
+
+    def event(self, event) -> bool:
+        handled = super().event(event)
+        # Schrift/Theme geaendert: die von Hand gesetzte Zeitleiste folgt
+        # ihrer neuen Wunschhoehe.
+        if event.type() == QEvent.Type.LayoutRequest:
+            self._place_expanded()
+        return handled
 
     # -- Backend ----------------------------------------------------------
     def _ensure_backend(self) -> bool:
@@ -1130,7 +1385,7 @@ class PreviewPlayer(QWidget):
             self._queue = [path]
         if not self._load(path, start):
             return False  # inzwischen von einem Lauf beansprucht
-        self.show()
+        self._set_bar_visible(True)
         self._player.play()
         return True
 
@@ -1291,7 +1546,7 @@ class PreviewPlayer(QWidget):
         self._pending_start = None
         self._last_ms = 0
         self._set_playing(False)
-        self.hide()
+        self._set_bar_visible(False)
         self._emit_position()
 
     def current_path(self) -> str:
@@ -1325,18 +1580,24 @@ class PreviewPlayer(QWidget):
         self._sub.setText(artist or p.parent.name)
 
     def _set_cover(self, data: bytes | None):
+        # Rohdaten merken: beim Wechsel der Ansicht (set_expanded) wird das
+        # Cover in der anderen Groesse neu gerechnet statt hochskaliert.
+        self._cover_data = data
+        px = self._cover_px
+        large = px != COVER_PX
         pixmap = QPixmap()
         if data and pixmap.loadFromData(data):
-            pixmap = pixmap.scaled(COVER_PX, COVER_PX, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+            pixmap = pixmap.scaled(px, px, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
                                    Qt.TransformationMode.SmoothTransformation)
-            if pixmap.width() != COVER_PX or pixmap.height() != COVER_PX:
-                x = max(0, (pixmap.width() - COVER_PX) // 2)
-                y = max(0, (pixmap.height() - COVER_PX) // 2)
-                pixmap = pixmap.copy(x, y, COVER_PX, COVER_PX)
-            self._cover.setPixmap(_rounded(pixmap))
+            if pixmap.width() != px or pixmap.height() != px:
+                x = max(0, (pixmap.width() - px) // 2)
+                y = max(0, (pixmap.height() - px) // 2)
+                pixmap = pixmap.copy(x, y, px, px)
+            self._cover.setPixmap(_rounded(pixmap, 8) if large else _rounded(pixmap))
             self._cover.setProperty("placeholder", False)
         else:
-            self._cover.setPixmap(get_icon("music", "#5a5a5a", 22).pixmap(22, 22))
+            icon_px = 44 if large else 22
+            self._cover.setPixmap(get_icon("music", "#5a5a5a", icon_px).pixmap(icon_px, icon_px))
             self._cover.setProperty("placeholder", True)
         self._cover.style().unpolish(self._cover)
         self._cover.style().polish(self._cover)

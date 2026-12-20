@@ -622,6 +622,10 @@ class PlayerBar(QWidget):
     MainWindow verbindet page.run_changed -> on_run (mit stoppable-Flag der
     meldenden Page) und stop_requested -> Stop-Button der LAUFENDEN Page."""
     stop_requested = Signal()
+    # Ein Lauf hat begonnen (True) bzw. es laeuft keiner mehr (False) —
+    # MainWindow verteilt danach den Platz unten neu (der Vorhoer-Player
+    # nimmt den Platz dieser Leiste mit, solange kein Lauf aktiv ist).
+    running_changed = Signal(bool)
 
     STATE_BADGES = {
         "running": ("Läuft", "ok"), "done": ("Fertig", "neu"),
@@ -639,6 +643,7 @@ class PlayerBar(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setFixedHeight(64)
         self._state = "idle"
+        self._running = False
         self._module = ""
         self._title_full = ""
         row = QHBoxLayout(self)
@@ -724,6 +729,16 @@ class PlayerBar(QWidget):
         if self._state == "idle":
             self._set_title(t("Kein Lauf aktiv"))
 
+    def is_running(self) -> bool:
+        """Zeigt die Leiste gerade einen laufenden Lauf?"""
+        return self._running
+
+    def _note_running(self) -> None:
+        running = self._state == "running"
+        if running != self._running:
+            self._running = running
+            self.running_changed.emit(running)
+
     def set_idle(self, text: str | None = None, sub: str = "MusicAutomate"):
         self._state = "idle"
         self._module = ""
@@ -737,6 +752,7 @@ class PlayerBar(QWidget):
         self._badge.set_badge(*self._state_badge("idle"))
         self._stop.setEnabled(False)
         self._stop.setToolTip(t("Lauf stoppen"))
+        self._note_running()
 
     def on_run(self, module: str, status: str, current: int, total: int, state: str,
                stoppable: bool = True):
@@ -773,6 +789,7 @@ class PlayerBar(QWidget):
             self._right.setText("—")
         self._badge.set_badge(*self._state_badge(state))
         self._stop.setEnabled(state == "running" and stoppable)
+        self._note_running()
 
 
 # ----------------------------------------------------------------------

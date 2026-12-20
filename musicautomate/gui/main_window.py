@@ -626,6 +626,10 @@ class MainWindow(QMainWindow):
             self._player_bar = PlayerBar()
             self._player_bar.stop_requested.connect(self._stop_running_page)
             right_side.addWidget(self._player_bar)
+            # Kein Lauf aktiv: der Vorhoer-Player nimmt den Platz der
+            # Lauf-Leiste mit (20.12.2026).
+            self._player_bar.running_changed.connect(self._sync_bottom_bars)
+            self._preview_player.shown_changed.connect(self._sync_bottom_bars)
 
         right_widget = QWidget()
         right_widget.setLayout(right_side)
@@ -634,6 +638,32 @@ class MainWindow(QMainWindow):
         # Nav-Button der Startseite als aktiv markieren — die Page selbst baut
         # prepare_for_show() bzw. showEvent (_ensure_initial_page).
         self._page_buttons[self.start_page_index()].setChecked(True)
+
+    def _sync_bottom_bars(self, *_args) -> None:
+        """Platz unten verteilen: Ist der Vorhoer-Player offen und laeuft
+        kein Lauf, verschwindet die Lauf-Leiste ("Kein Lauf aktiv") und der
+        Player nimmt ihren Platz mit (grosse Ansicht). Sobald ein Lauf
+        laeuft, steht die Lauf-Leiste wieder unter dem Player in seiner
+        gewohnten Groesse. Ohne Player bleibt die Lauf-Leiste wie bisher.
+        Die Hoehe des Bereichs unten ist in beiden Faellen dieselbe — die
+        Seite darueber springt nicht."""
+        bar = self._player_bar
+        player = getattr(self, "_preview_player", None)
+        if bar is None or player is None:
+            return
+        take = (not player.isHidden()) and not bar.is_running()
+        if take == player.is_expanded() and bar.isHidden() == take:
+            return
+        self.setUpdatesEnabled(False)
+        try:
+            if take:
+                bar.hide()
+                player.set_expanded(True)
+            else:
+                player.set_expanded(False)
+                bar.show()
+        finally:
+            self.setUpdatesEnabled(True)
 
     def _on_page_run(self, page, module: str, status: str, current: int, total: int, state: str):
         """BasePage.run_changed einer Page -> Player-Leiste. Die Leiste zeigt das

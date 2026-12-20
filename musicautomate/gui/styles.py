@@ -1150,7 +1150,8 @@ QProgressBar#heroProgress::chunk, QProgressBar#playerProgress::chunk {
     border-top: 1px solid #2b2b2b;
 }
 #previewBar QLabel { background: transparent; }
-#previewBar QWidget#previewText, #previewBar QWidget#previewCenter { background: transparent; }
+#previewBar QWidget#previewText, #previewBar QWidget#previewCenter,
+#previewBar QWidget#previewTimeline { background: transparent; }
 #previewBar QLabel#previewTitle { color: #ffffff; font-weight: 700; }
 #previewBar QLabel#previewSub { color: #b3b3b3; font-size: __FONT_STATUS__px; }
 #previewBar QLabel#previewTime { color: #8c8c8c; font-size: __FONT_STATUS__px; font-family: __FONT_MONO__; }
@@ -1171,6 +1172,15 @@ QProgressBar#heroProgress::chunk, QProgressBar#playerProgress::chunk {
 #previewBar QSlider#previewSeek::groove:horizontal { height: 4px; background: #2b2b2b; border-radius: 2px; }
 #previewBar QSlider#previewSeek::sub-page:horizontal { background: #01ff95; border-radius: 2px; }
 #previewBar QSlider#previewSeek::handle:horizontal { width: 12px; height: 12px; margin: -4px 0; border-radius: 6px; background: #ffffff; }
+/* Grosse Ansicht (kein Lauf aktiv, der Player nimmt den Platz der Lauf-Leiste
+   mit — PreviewPlayer.set_expanded, 20.12.2026): Titel eine Stufe groesser,
+   Zeitleiste ueber die ganze Breite etwas kraeftiger. */
+#previewBar[expanded="true"] QLabel#previewTitle { font-size: __FONT_MENU__px; }
+#previewBar[expanded="true"] QLabel#previewSub { font-size: __FONT_BODY__px; }
+#previewBar[expanded="true"] QLabel#previewCover { border-radius: 8px; }
+#previewBar[expanded="true"] QSlider#previewSeek::groove:horizontal { height: 6px; border-radius: 3px; }
+#previewBar[expanded="true"] QSlider#previewSeek::sub-page:horizontal { border-radius: 3px; }
+#previewBar[expanded="true"] QSlider#previewSeek::handle:horizontal { width: 14px; height: 14px; margin: -4px 0; border-radius: 7px; }
 /* Lautstaerke (rechts neben dem Lautsprecher-Symbol, 22.11.2026): wie die
    Zeitleiste, nur mit kleinerem Griff. */
 #previewBar QSlider#previewVolume::groove:horizontal { height: 4px; background: #2b2b2b; border-radius: 2px; }

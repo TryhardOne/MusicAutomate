@@ -187,6 +187,18 @@ class AutoRowTable(QTableWidget):
     _press_left_cell = False      # Zeiger hat die gedrueckte Zeile verlassen -> Drag, kein Klick
     _pending_edit_index = None    # verzoegerte Bearbeitung (wartet die Doppelklick-Zeit ab)
     _release_keep_index = None    # nur waehrend mouseReleaseEvent: Klick laesst die Auswahl stehen
+    # Doppelklick (mouseDoubleClickEvent): laeuft gerade Qts Behandlung, hat Qt
+    # ihn dabei zum einfachen Press herabgestuft, und wann/wo war der letzte
+    # (Zeitstempel des Ereignisses in ms, Zelle) — fuer den Dreifachklick.
+    _in_double_click = False
+    _double_click_demoted = False
+    _last_double_click_ts = None
+    _last_double_click_index = None
+    # Letzter echter Press (nicht der herabgestufte aus dem Doppelklick):
+    # Zeitstempel in ms und Zelle — trennt "erster Klick kam nie an" von
+    # "zwei Klicks auf zwei verschiedene Zellen".
+    _last_press_ts = None
+    _last_press_index = None
 
     # Spaltenbreiten (enable_persistent_widths) — Klassen-Defaults wie oben.
     _widths_key: str | None = None
@@ -1319,10 +1331,35 @@ class AutoRowTable(QTableWidget):
             return None
         if not self.selectionModel().isSelected(index):
             return None
+        if self._follows_double_click(index, event):
+            return None
         return index
 
+    def _follows_double_click(self, index, event) -> bool:
+        """Ist dieser Press der Nachklick eines Doppelklicks auf DIESELBE
+        Zelle (Dreifachklick)? Dann gehoert er noch zum Doppelklick und leitet
+        kein Bearbeiten ein — sonst ginge nach "Datei oeffnen" der Dateinamen-
+        Editor auf (20.12.2026). Gemessen an den Zeitstempeln der Ereignisse,
+        wie Qts eigene Doppelklick-Erkennung."""
+        last_ts, last_index = self._last_double_click_ts, self._last_double_click_index
+        if last_ts is None or last_index is None or not last_index.isValid():
+            return False
+        if QModelIndex(last_index) != index:
+            return False
+        return 0 <= event.timestamp() - last_ts < QApplication.doubleClickInterval()
+
     def mousePressEvent(self, event) -> None:
-        self._press_edit_index = self._click_edit_candidate(event)
+        if self._in_double_click:
+            # Qt hat den Doppelklick zum einfachen Press herabgestuft und ruft
+            # uns von dort aus (siehe mouseDoubleClickEvent): nur markieren,
+            # nie eine Klick-Bearbeitung einleiten.
+            self._double_click_demoted = True
+            self._press_edit_index = None
+        else:
+            self._press_edit_index = self._click_edit_candidate(event)
+            pressed = self.indexAt(event.position().toPoint())
+            self._last_press_ts = event.timestamp()
+            self._last_press_index = QPersistentModelIndex(pressed) if pressed.isValid() else None
         self._press_pos = event.position().toPoint()
         self._press_left_cell = False
         super().mousePressEvent(event)
@@ -1399,7 +1436,47 @@ class AutoRowTable(QTableWidget):
         # des ersten Klicks verfaellt (Doppelklick hat seine eigene Bedeutung).
         self._pending_edit_index = None
         self._press_edit_index = None
-        super().mouseDoubleClickEvent(event)
+        # Qt meldet doubleClicked nur, wenn sein gemerkter Press auf DIESELBE
+        # Zelle zeigt; sonst behandelt es den Doppelklick wie einen einfachen
+        # Press (ruft mousePressEvent) und meldet nichts. Das trifft, wenn der
+        # erste Klick die Tabelle nie erreicht hat (er hat nur eine offene
+        # Vorschlagsliste des Genre-Editors geschlossen) oder die Tabelle
+        # zwischen den Klicks neu aufgebaut wurde (Rescan): die Datei spielte
+        # nicht, und auf einer markierten Zeile startete der herabgestufte
+        # Press den Dateinamen-Editor (20.12.2026). Ein Doppelklick bleibt
+        # ein Doppelklick: dann melden wir ihn selbst.
+        self._double_click_demoted = False
+        self._in_double_click = True
+        try:
+            super().mouseDoubleClickEvent(event)
+        finally:
+            self._in_double_click = False
+        demoted = self._double_click_demoted
+        self._double_click_demoted = False
+        self._press_edit_index = None
+        index = self.indexAt(event.position().toPoint())
+        if not index.isValid() or not (index.flags() & Qt.ItemFlag.ItemIsEnabled):
+            self._last_double_click_ts = None
+            self._last_double_click_index = None
+            return
+        self._last_double_click_ts = event.timestamp()
+        self._last_double_click_index = QPersistentModelIndex(index)
+        if demoted and not self._first_click_hit_other_cell(index, event):
+            self.doubleClicked.emit(index)
+
+    def _first_click_hit_other_cell(self, index, event) -> bool:
+        """Hat der erste Klick dieses Doppelklicks die Tabelle erreicht und
+        dort eine ANDERE, noch bestehende Zelle getroffen? Dann waren es zwei
+        Klicks auf zwei Zellen (dicht an ihrer Grenze), und es bleibt wie bei
+        Qt beim einfachen Klick. Kam der erste Klick nie an (zu alter Press)
+        oder ist seine Zelle durch einen Neuaufbau ungueltig, gilt der
+        Doppelklick."""
+        last_ts, last_index = self._last_press_ts, self._last_press_index
+        if last_ts is None or last_index is None or not last_index.isValid():
+            return False
+        if not 0 <= event.timestamp() - last_ts < QApplication.doubleClickInterval():
+            return False
+        return QModelIndex(last_index) != index
 
     def _fire_pending_click_edit(self) -> None:
         pending = self._pending_edit_index
